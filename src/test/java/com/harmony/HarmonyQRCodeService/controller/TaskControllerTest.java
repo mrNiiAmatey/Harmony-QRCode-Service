@@ -318,4 +318,23 @@ class TaskControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.IMAGE_PNG));
     }
+
+    // ================== Frontend Support Tests ==================
+
+    @Test
+    @DisplayName("Should encode non-Latin text so that it scans back unchanged")
+    void testUnicodeRoundTrip() throws Exception {
+        String text = "Akwaaba 👋 Ɛte sɛn? 你好";
+
+        byte[] png = mockMvc.perform(get("/api/qrcode").param("contents", text))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsByteArray();
+
+        var image = javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(png));
+        var bitmap = new com.google.zxing.BinaryBitmap(new com.google.zxing.common.HybridBinarizer(
+                new com.google.zxing.client.j2se.BufferedImageLuminanceSource(image)));
+        String decoded = new com.google.zxing.qrcode.QRCodeReader().decode(bitmap).getText();
+
+        org.junit.jupiter.api.Assertions.assertEquals(text, decoded);
+    }
 }
