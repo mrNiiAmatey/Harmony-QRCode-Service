@@ -176,9 +176,11 @@ public class TaskController {
         BufferedImage bufferedImage;
         QRCodeWriter writer = new QRCodeWriter();
         try {
-            // Configure QR code generation hints - currently only error correction
-            // Could be extended with character encoding and margin size
-            Map<EncodeHintType, ?> hints = Map.of(EncodeHintType.ERROR_CORRECTION, errorCorrectionLevel);
+            // Configure QR code generation hints
+            // UTF-8 is required: ZXing defaults to ISO-8859-1, which turns emoji and non-Latin text into '?'
+            Map<EncodeHintType, ?> hints = Map.of(
+                    EncodeHintType.ERROR_CORRECTION, errorCorrectionLevel,
+                    EncodeHintType.CHARACTER_SET, "UTF-8");
             // Generate QR code as a bit matrix (2D boolean array)
             BitMatrix bitMatrix = writer.encode(contents, BarcodeFormat.QR_CODE, size, size, hints);
             // Convert bit matrix to BufferedImage for standard image processing

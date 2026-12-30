@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "harmony-qr",
+      "runtimeExecutable": "java",
+      "runtimeArgs": ["-jar", "build/libs/HarmonyQRCodeService-0.0.1-SNAPSHOT.jar"],
+      "port": 1030
+    }
+  ]
+}

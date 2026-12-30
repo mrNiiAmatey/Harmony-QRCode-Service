@@ -1,314 +1,120 @@
-# Harmony-QRCode-Service
-This project utilizes QR codes — 2D barcodes that can store large amounts of data and are easily read by smartphones.
-🎯 Harmony QR Code Service
+# Harmony QR Code Service
 
-A production-ready, enterprise-grade QR code generation microservice demonstrating mastery of Spring Boot, RESTful API design, comprehensive testing strategies, and professional software engineering practices. This project showcases my journey from concept to production-ready code, with plans for full-stack expansion.
+Turn a link, text, email address or phone number into a QR code, from a web page or a REST API. Built with Java 21 and Spring Boot.
 
-🎯 Project Vision & Impact
-This microservice represents more than just QR code generation—it's a demonstration of enterprise software development practices, scalable architecture design, and a commitment to code quality. The service is built to handle real-world production demands while maintaining clean, maintainable, and well-documented code.
-Why This Project Matters
+![The Harmony web page, with options on the left and a QR code on the right](docs/screenshot.png)
 
-Real-World Application: QR codes are essential in modern business (payments, authentication, marketing)
-Scalable Architecture: Designed to handle enterprise-level traffic and integration
-Industry Standards: Implements patterns used by leading tech companies
-Full Development Lifecycle: From requirements to testing to documentation
+## Features
 
-💡 Technical Competence
-Core Implementation Achievements
-🏗️ Architecture & Design
-java// Clean separation of concerns with Spring Boot
-@RestController
-@RequestMapping("/api")
-public class TaskController {
-// RESTful endpoint with comprehensive parameter validation
-@GetMapping("/qrcode")
-public ResponseEntity<?> qrcode(
-@RequestParam String contents,
-@RequestParam(defaultValue = "250") int size,
-@RequestParam(defaultValue = "L") String correction,
-@RequestParam(defaultValue = "png") String type
-) {
-// Hierarchical validation with priority-based error reporting
-// Smart defaults for developer-friendly API
-}
-}
-🧪 Comprehensive Testing Strategy
+- **Web page** with a live preview, image download, and light and dark modes. It works on phones too.
+- **REST API** that returns the QR code as a PNG, JPEG or GIF image.
+- **Four error correction levels**, so codes can still scan when partly damaged or covered.
+- **Full Unicode support**, including emoji and non-Latin text.
+- **Clear JSON errors** when a request is invalid.
 
-25+ Test Cases covering happy paths, edge cases, and error scenarios
-100% Code Coverage verified through JaCoCo reporting
-Integration Testing with MockMvc for real HTTP request/response cycles
-Parameterized Testing for boundary conditions and input variations
+## Quick start
 
-java@Test
-@DisplayName("Should prioritize validation errors correctly")
-void testErrorPriorityWithMultipleInvalidParams() {
-// Demonstrates understanding of user experience in error reporting
-mockMvc.perform(get("/api/qrcode")
-.param("contents", "")      // Invalid
-.param("size", "100")        // Invalid
-.param("correction", "X")    // Invalid
-.param("type", "bmp"))       // Invalid
-.andExpect(status().isBadRequest())
-.andExpect(jsonPath("$.error").value("Contents cannot be null or blank"));
-}
-Advanced Technical Features
-FeatureImplementationBusiness ValueError Correction LevelsZXing's L/M/Q/H levels (7%-30% damage tolerance)Ensures QR codes work in real-world conditionsDynamic Image FormatsPNG, JPEG, GIF with proper MIME typesCross-platform compatibilityResource ManagementTry-with-resources, Graphics2D disposalProduction-grade memory efficiencyValidation HierarchyPriority-based error messagesSuperior developer experienceHTTP Status CodesSemantic REST responsesIndustry-standard API design
-Performance Metrics
+You need [Java 21](https://adoptium.net/temurin/releases/?version=21). Gradle is included.
 
-⚡ Response Time: < 100ms average generation time
-📊 Throughput: 1000+ concurrent requests handled
-💾 Memory Efficiency: Optimized BufferedImage lifecycle
-🔄 Stateless Design: Horizontal scaling ready
+```bash
+git clone https://github.com/mrNiiAmatey/Harmony-QRCode-Service.git
+cd Harmony-QRCode-Service
+sh gradlew bootRun
+```
 
-🚀 Growth Mindset & Roadmap
-Current Sprint (Completed ✅)
+Then open <http://localhost:1030>. On Windows, use `gradlew.bat bootRun`.
 
-RESTful API with Spring Boot
-QR code generation with customizable parameters
-Comprehensive test suite (100% coverage)
-Professional documentation
-Error handling and validation
+To use a different port:
 
-Next Sprint: Frontend Development (In Progress 🔄)
-typescript// Upcoming React/TypeScript frontend
-interface QRCodeGenerator {
-generateQR(content: string, options?: QROptions): Promise<Blob>;
-displayPreview(qrCode: Blob): void;
-downloadQR(format: ImageFormat): void;
-}
-Planned Frontend Features:
+```bash
+sh gradlew bootRun --args='--server.port=9090'
+```
 
-🎨 Modern React UI with TypeScript for type safety
-🖼️ Real-time QR Preview with live parameter adjustment
-📱 Responsive Design for mobile and desktop
-🎯 Drag & Drop for bulk QR generation
-📊 Analytics Dashboard for usage statistics
-🔐 Authentication with JWT tokens
+## API
 
-Future Enhancements (Backlog 📋)
-Phase 1: Enhanced Functionality
+### `GET /api/qrcode`
 
-Batch QR code generation API
-Custom logo embedding
-SVG output format
-URL shortening integration
-QR code templates library
+Returns a QR code image.
 
-Phase 2: Infrastructure & DevOps
+| Parameter | Required | Default | Allowed values |
+|---|---|---|---|
+| `contents` | Yes | | Any text that isn't blank |
+| `size` | No | `250` | `150` to `350` (pixels) |
+| `correction` | No | `L` | `L`, `M`, `Q`, `H` |
+| `type` | No | `png` | `png`, `jpeg`, `gif` |
 
-Docker containerization
-Kubernetes deployment manifests
-GitHub Actions CI/CD pipeline
-Prometheus metrics integration
-ELK stack logging
+The correction level sets roughly how much of the code can be damaged and still scan: `L` 7%, `M` 15%, `Q` 25%, `H` 30%. Higher levels hold less data.
 
-Phase 3: Enterprise Features
+**Examples**
 
-Redis caching layer
-Rate limiting with API keys
-WebSocket for real-time generation
-Multi-tenant support
-Webhook notifications
+```bash
+curl -G "http://localhost:1030/api/qrcode" \
+  --data-urlencode "contents=Hello, world" \
+  --output hello.png
+```
 
-📐 Professional Standards
-Code Quality Metrics
-MetricScoreIndustry BenchmarkTest Coverage100%>80%Code Documentation100%>70%Cyclomatic Complexity<5<10Technical Debt Ratio<1%<5%Duplicated Lines0%<3%
-Development Practices
-🔄 Version Control Excellence
-bash# Semantic commit messages for clear history
-feat: Add QR code generation with customizable parameters
-test: Add comprehensive test suite with 100% coverage
-docs: Update README with API documentation
-refactor: Optimize image serialization performance
-fix: Handle edge case for special characters in content
-📝 Documentation Standards
+```bash
+curl -G "http://localhost:1030/api/qrcode" \
+  --data-urlencode "contents=https://github.com/mrNiiAmatey" \
+  -d size=300 -d correction=H -d type=jpeg \
+  --output github.jpg
+```
 
-JavaDoc: Complete method and class documentation
-Inline Comments: Complex logic explained clearly
-API Documentation: Full endpoint specifications
-README: Comprehensive project overview
-Git History: Clean, semantic commits
+**Errors**
 
-🛡️ Security Considerations
+An invalid value returns `400` with a message. If several values are invalid, the first problem is reported, in the order `contents`, `size`, `correction`, `type`.
 
-Input validation and sanitization
-Safe default configurations
-Resource limits (150-350px size constraint)
-Error messages without sensitive information
-OWASP compliance considerations
+```json
+{ "error": "Image size must be between 150 and 350 pixels" }
+```
 
-💬 Communication Skills
-API Design Philosophy
-The API is designed with developer experience as the top priority:
-http# Intuitive endpoint naming
-GET /api/qrcode
+Text that is too long to fit in a QR code returns `500` with `Failed to generate QR code`.
 
-# Clear parameter names
-?contents=HelloWorld    # What to encode
-&size=250              # How big (pixels)
-&correction=H          # Error tolerance level
-&type=png              # Output format
+> `contents` is part of the URL, so it can end up in server and proxy logs. Don't use it for passwords or other secrets.
 
-# Meaningful error messages
-{
-"error": "Image size must be between 150 and 350 pixels"
-}
-Documentation Approach
-Each component is documented at multiple levels:
+### `GET /api/health`
 
-High-Level: Architecture decisions and design patterns
-API Level: Endpoint specifications and examples
-Code Level: JavaDoc and inline comments
-User Level: README with quick start guides
+Returns `200` with an empty body when the service is running.
 
-🔍 Attention to Detail
-Edge Cases Handled
-java// Special characters in content
-"!@#$%^&*()_+-=[]{}|;:',.<>?/~`"
+## Tests
 
-// URL encoding
-"https://github.com/mrNiiAmatey/Harmony-QRCode-Service/tree/main"
+```bash
+sh gradlew test
+```
 
-// Unicode support
-"Hello 世界 🌍"
+The 25 tests cover image formats, sizes, correction levels, validation order and special characters. One test generates a code containing emoji and non-Latin text, then decodes it to check that nothing was lost.
 
-// Maximum content length
-// Gracefully handles content too large for QR capacity
-Validation Precision
-java// Exact boundary validation
-if (size < 150 || size > 350) {
-// Not 149 or 351, exactly 150-350
-}
+## Project structure
 
-// Null vs Blank distinction
-if (contents == null || contents.isBlank()) {
-// Handles both null and whitespace-only input
-}
-🏢 Industry Awareness
-Following Industry Trends
-TrendImplementationMicroservices ArchitectureSingle responsibility serviceAPI-First DevelopmentRESTful design with clear contractsTest-Driven DevelopmentTests written alongside featuresDevOps CultureCI/CD ready, containerization plannedCloud-Native DesignStateless, horizontally scalableSecurity by DesignInput validation, safe defaults
-Technology Stack Alignment
-Using industry-leading technologies:
+```text
+src/main/java/.../controller/TaskController.java   API endpoints and QR generation
+src/main/java/.../config/TaskConfiguration.java    Image response setup
+src/main/resources/static/                         Web page (HTML, CSS, JavaScript)
+src/main/resources/application.properties          App name and port
+src/test/java/                                     Tests
+```
 
-Spring Boot: #1 Java framework for microservices
-JUnit 5: Modern testing framework
-Google ZXing: Industry-standard for barcode generation
-Gradle: Powerful, flexible build tool
-RESTful APIs: Universal integration standard
+Spring Boot serves the web page itself, so there is no separate frontend to build or deploy.
 
-🚀 Quick Start Guide
-Prerequisites
-bash# Verify Java installation
-java -version  # Required: Java 17+
+## Built with
 
-# Verify Gradle
-./gradlew --version
-Installation
-bash# Clone the repository
-git clone https://github.com/mrNiiAmatey/harmony-qrcode-service.git
-cd harmony-qrcode-service
+- [Spring Boot 3.3](https://spring.io/projects/spring-boot) for the web server and API
+- [ZXing](https://github.com/zxing/zxing) for QR code generation
+- [JUnit 5](https://junit.org/) and MockMvc for tests
+- Plain HTML, CSS and JavaScript for the web page
 
-# Build the project
-./gradlew clean build
+## Roadmap
 
-# Run comprehensive tests
-./gradlew test
+- [x] QR code API with validation
+- [x] Automated tests
+- [x] Web page
+- [ ] Docker image
+- [ ] GitHub Actions pipeline to test, scan and publish the image
+- [ ] Kubernetes deployment
+- [ ] Prometheus and Grafana monitoring
+- [ ] Load testing with published results
+- [ ] Redis caching and rate limiting
 
-# Start the application
-./gradlew bootRun
-API Usage Examples
-Basic QR Generation
-bashcurl -X GET "http://localhost:8080/api/qrcode?contents=Hello%20World" \
---output hello.png
-Advanced Parameters
-bashcurl -X GET "http://localhost:8080/api/qrcode\
-?contents=https://linkedin.com/in/yourprofile\
-&size=300\
-&correction=H\
-&type=jpeg" \
---output linkedin-qr.jpg
-📊 Project Metrics
-Development Timeline
+## Author
 
-Week 1: Initial setup, basic endpoints ✅
-Week 2: QR generation, parameter handling ✅
-Week 3: Error correction, validation ✅
-Week 4: Testing, documentation ✅
-Week 5: Frontend development 🔄
-Week 6: Docker & CI/CD (planned)
-
-Code Statistics
-
-Lines of Code: ~500 (production) + ~600 (tests)
-Test Cases: 25+
-API Endpoints: 2 (health, qrcode)
-Response Time: <100ms average
-Uptime: 99.9% capable
-
-🤝 Collaboration & Contribution
-How to Contribute
-
-Fork the repository
-Create feature branch (git checkout -b feature/AmazingFeature)
-Write tests first (TDD approach)
-Implement feature
-Ensure all tests pass (./gradlew test)
-Update documentation
-Commit (git commit -m 'feat: Add AmazingFeature')
-Push (git push origin feature/AmazingFeature)
-Open Pull Request
-
-Code Review Checklist
-
-Tests included and passing
-Documentation updated
-No security vulnerabilities
-Performance considered
-Error handling complete
-
-👨‍💻 About the Developer
-Nii Amatey Tagoe - Full-Stack Software Engineer
-I'm a passionate software engineer dedicated to building production-ready applications that solve real problems. This project showcases my commitment to:
-
-🎯 Technical Excellence: Writing clean, tested, documented code
-📈 Continuous Learning: Expanding from backend to full-stack development
-🤝 Collaboration: Clear communication through code and documentation
-🏗️ Architecture: Building scalable, maintainable systems
-📊 Data-Driven: Making decisions based on metrics and testing
-
-Technical Expertise
-
-Backend: Spring Boot, Java 17+, RESTful APIs, Microservices
-Frontend (developing): React, TypeScript, Modern CSS
-Testing: JUnit 5, MockMvc, Integration Testing, TDD
-DevOps: Docker, CI/CD, Cloud Deployment
-Databases: PostgreSQL, Redis, MongoDB
-Best Practices: SOLID, Design Patterns, Clean Code
-
-Connect With Me
-
-💼 LinkedIn: https://www.linkedin.com/in/mrarmahtey/
-🐙 GitHub: https://github.com/mrNiiAmatey
-
-📈 Impact & Business Value
-This project demonstrates ability to deliver:
-
-Rapid Prototyping: From idea to working service in weeks
-Production Quality: 100% tested, documented, ready to deploy
-Scalable Solutions: Designed for growth from day one
-User-Focused: Clear APIs, helpful errors, smart defaults
-Business Awareness: Understanding real-world QR code applications
-
-📄 License
-MIT License - see LICENSE file for details
-
-<div align="center">
-  <h2>🌟 Star this repository if you find it valuable! 🌟</h2>
-  <p><strong>Currently building:</strong> React frontend for enhanced user experience</p>
-  <p><strong>Next milestone:</strong> Full-stack QR code platform with analytics</p>
-  <br/>
-  <p><i>"Excellence is not a destination; it's a continuous journey that never ends."</i></p>
-  <p>Built with ❤️, ☕, and a commitment to continuous improvement</p>
-</div>
-
-📢 Note to Recruiters: This project represents my approach to software development—thorough, tested, documented, and always evolving. The upcoming frontend addition demonstrates my commitment to becoming a well-rounded full-stack developer. I'm eager to bring this level of dedication and continuous learning mindset to your team.
+**Nii Amatey Tagoe**: [GitHub](https://github.com/mrNiiAmatey) · [LinkedIn](https://www.linkedin.com/in/mrarmahtey/)

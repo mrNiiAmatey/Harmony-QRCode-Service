@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Harmony QR codes</title>
+  <meta name="description" content="Turn a link, text, email address or phone number into a QR code.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-kind="link">
+  <main>
+    <form id="form" class="panel" novalidate>
+      <p class="brand"><img src="favicon.svg" alt="" width="28" height="28">Harmony</p>
+      <h1>Make a QR code</h1>
+
+      <fieldset>
+        <legend>What should it open?</legend>
+        <div class="choices">
+          <label><input type="radio" name="kind" value="link" checked><span>Link</span></label>
+          <label><input type="radio" name="kind" value="text"><span>Text</span></label>
+          <label><input type="radio" name="kind" value="email"><span>Email</span></label>
+          <label><input type="radio" name="kind" value="phone"><span>Phone</span></label>
+        </div>
+      </fieldset>
+
+      <div class="field" data-for="link">
+        <label for="link">Web address</label>
+        <input id="link" type="url" inputmode="url" autocomplete="off" value="https://example.com">
+      </div>
+      <div class="field" data-for="text" hidden>
+        <label for="text">Your text</label>
+        <textarea id="text" rows="4" placeholder="Anything you want people to read"></textarea>
+      </div>
+      <div class="field" data-for="email" hidden>
+        <label for="email">Email address</label>
+        <input id="email" type="email" autocomplete="off" placeholder="hello@example.com">
+        <label for="subject">Subject (optional)</label>
+        <input id="subject" type="text" autocomplete="off">
+      </div>
+      <div class="field" data-for="phone" hidden>
+        <label for="phone">Phone number</label>
+        <input id="phone" type="tel" autocomplete="off" placeholder="+1 555 010 0199">
+      </div>
+
+      <div class="field">
+        <label for="size">Size <output id="size-out" for="size">300 px</output></label>
+        <input id="size" type="range" min="150" max="350" step="10" value="300">
+      </div>
+
+      <fieldset>
+        <legend>Damage tolerance</legend>
+        <div class="choices">
+          <label><input type="radio" name="correction" value="L"><span>Low</span></label>
+          <label><input type="radio" name="correction" value="M" checked><span>Medium</span></label>
+          <label><input type="radio" name="correction" value="Q"><span>High</span></label>
+          <label><input type="radio" name="correction" value="H"><span>Max</span></label>
+        </div>
+        <p id="hint" class="hint"></p>
+      </fieldset>
+
+      <fieldset>
+        <legend>File type</legend>
+        <div class="choices">
+          <label><input type="radio" name="type" value="png" checked><span>PNG</span></label>
+          <label><input type="radio" name="type" value="jpeg"><span>JPEG</span></label>
+          <label><input type="radio" name="type" value="gif"><span>GIF</span></label>
+        </div>
+      </fieldset>
+    </form>
+
+    <!-- The stage is itself laid out like a QR code: three finder squares and a code. -->
+    <section class="stage" aria-label="Your QR code">
+      <i class="finder tl"></i><i class="finder tr"></i><i class="finder bl"></i>
+      <div class="card">
+        <img id="qr" alt="" hidden>
+        <p id="message" role="status">Loading your code</p>
+      </div>
+      <div class="actions">
+        <a id="download" class="button primary" aria-disabled="true">Download PNG</a>
+        <button id="copy" class="button" type="button" disabled>Copy API link</button>
+      </div>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
